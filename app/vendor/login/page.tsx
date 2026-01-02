@@ -1,0 +1,97 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { storage } from '@/lib/storage';
+import { Location, UserSession } from '@/types';
+
+export default function VendorLogin() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [location, setLocation] = useState<Location | null>(null);
+
+  useEffect(() => {
+    const state = searchParams.get('state');
+    const city = searchParams.get('city');
+    const area = searchParams.get('area');
+
+    if (state && city && area) {
+      setLocation({ state, city, area });
+    } else {
+      router.push('/location?role=vendor');
+    }
+  }, [searchParams, router]);
+
+  const handleLogin = () => {
+    if (location && email && password) {
+      const session: UserSession = {
+        role: 'vendor',
+        location,
+        email,
+      };
+      storage.saveSession(session);
+      router.push('/vendor/dashboard');
+    }
+  };
+
+  if (!location) return null;
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
+      <div className="bg-white rounded-xl shadow-lg p-8 max-w-md w-full">
+        <h1 className="text-3xl font-bold text-gray-900 mb-2 text-center">
+          Vendor Login
+        </h1>
+        <p className="text-sm text-gray-600 text-center mb-6">
+          Location: {location.area}, {location.city}, {location.state}
+        </p>
+
+        <div className="space-y-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Email
+            </label>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              placeholder="Enter email"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Password
+            </label>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              placeholder="Enter password"
+            />
+          </div>
+
+          <button
+            onClick={handleLogin}
+            disabled={!email || !password}
+            className="w-full bg-indigo-600 text-white py-3 rounded-lg font-semibold hover:bg-indigo-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
+          >
+            Login
+          </button>
+
+          <button
+            onClick={() => router.push('/location?role=vendor')}
+            className="w-full text-gray-600 py-2 rounded-lg font-medium hover:text-gray-800 transition-colors"
+          >
+            ← Back
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
