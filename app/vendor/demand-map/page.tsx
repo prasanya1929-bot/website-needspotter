@@ -20,3 +20,6 @@ export default function VendorDemandMap() {
   return <DemandMap userLocation={session.location} onBack={() => router.push('/vendor/dashboard')} />;
 }
 
+
+
+

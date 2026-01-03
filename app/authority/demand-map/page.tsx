@@ -20,3 +20,6 @@ export default function AuthorityDemandMap() {
   return <DemandMap userLocation={session.location} onBack={() => router.push('/authority/dashboard')} />;
 }
 
+
+
+

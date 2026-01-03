@@ -20,3 +20,6 @@ export default function CitizenDemandMap() {
   return <DemandMap userLocation={session.location} onBack={() => router.push('/citizen/dashboard')} />;
 }
 
+
+
+
