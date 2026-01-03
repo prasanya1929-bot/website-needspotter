@@ -1,10 +1,10 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Location } from '@/types';
 
-export default function LocationSelection() {
+function LocationSelectionContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const role = searchParams.get('role') as 'citizen' | 'authority' | 'vendor' | null;
@@ -122,6 +122,18 @@ export default function LocationSelection() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function LocationSelection() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
+        <div className="text-gray-600">Loading...</div>
+      </div>
+    }>
+      <LocationSelectionContent />
+    </Suspense>
   );
 }
 
